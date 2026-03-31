@@ -1,6 +1,21 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+apply plugin: "newrelic"
+
+project.ext.envConfigFiles = [
+    release: ".env",
+    debug: ".env",
+    developDebug: ".env.develop",
+    developRelease: ".env.develop",
+    qaDebug: ".env.qa",
+    qaRelease: ".env.qa",
+    preprodDebug: ".env.preprod",
+    preprodRelease: ".env.preprod",
+    productionDebug: ".env",
+    productionRelease: ".env"
+]
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
 
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
 
@@ -87,9 +102,29 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.newrelicapp"
+    namespace "com.newrelic"
+
+    flavorDimensions = ["appType"]
+    productFlavors {
+        develop {
+            dimension "appType"
+            applicationIdSuffix ".develop"
+        }
+        qa {
+            dimension "appType"
+            applicationIdSuffix ".qa"
+        }
+        preprod {
+            dimension "appType"
+            applicationIdSuffix ".preprod"
+        }
+        production {
+            dimension "appType"
+        }
+    }
     defaultConfig {
-        applicationId "com.newrelicapp"
+        applicationId "com.newrelic"
+        resValue "string", "build_config_package", "com.newrelic"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
